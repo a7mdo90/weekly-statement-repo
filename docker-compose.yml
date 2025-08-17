@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  weekly-automation:
+    build: .
+    container_name: weekly-financial-automation
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./low margin products_updated.csv:/app/low margin products_updated.csv:ro
+    environment:
+      - TZ=Asia/Kuwait
+    env_file:
+      - .env
+    networks:
+      - automation-network
+
+  # Optional: Add a cron service for scheduling
+  cron:
+    image: alpine:latest
+    container_name: automation-cron
+    restart: unless-stopped
+    volumes:
+      - ./crontab:/etc/crontabs/root
+    command: crond -f -d 8
+    depends_on:
+      - weekly-automation
+    networks:
+      - automation-network
+
+networks:
+  automation-network:
+    driver: bridge
+
+volumes:
+  logs:
+  reports:
