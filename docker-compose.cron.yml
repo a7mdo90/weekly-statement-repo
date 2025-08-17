@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  cron:
+    image: alpine:latest
+    container_name: automation-cron
+    restart: "no"
+    volumes:
+      - ./crontab:/etc/crontabs/root
+      - ./logs:/logs
+      - ./reports:/reports
+      - ./low margin products_updated.csv:/low_margin_products.csv:ro
+    command: crond -f -d 8
+    networks:
+      - cron-network
+
+networks:
+  cron-network:
+    driver: bridge

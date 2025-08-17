@@ -17,6 +17,10 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 import logging
 from typing import List, Dict, Any, Tuple
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Configure logging
 logging.basicConfig(
@@ -31,35 +35,27 @@ logger = logging.getLogger(__name__)
 
 class WeeklyFinancialAutomation:
     def __init__(self):
-        # Import configuration
-        try:
-            import config
-            self.shopify_store = config.SHOPIFY_STORE
-            self.shopify_api_key = config.SHOPIFY_API_KEY
-            self.shopify_api_password = config.SHOPIFY_API_PASSWORD
-            self.telegram_bot_token = config.TELEGRAM_BOT_TOKEN
-            self.telegram_chat_id = config.TELEGRAM_CHAT_ID
-            self.timezone = pytz.timezone(config.TIMEZONE)
-            self.low_margin_csv_file = config.LOW_MARGIN_CSV_FILE
-            self.log_file = config.LOG_FILE
-            self.shipping_adjustments = config.SHIPPING_ADJUSTMENTS
-            self.commission_rate = config.COMMISSION_RATE
-            self.shopify_api_version = config.SHOPIFY_API_VERSION
-            self.shopify_orders_limit = config.SHOPIFY_ORDERS_LIMIT
-        except ImportError:
-            # Fallback to hardcoded values if config.py is not available
-            self.shopify_store = "atlaslibrary.myshopify.com"
-            self.shopify_api_key = os.getenv('SHOPIFY_API_KEY')
-            self.shopify_api_password = os.getenv('SHOPIFY_API_PASSWORD')
-            self.telegram_bot_token = os.getenv('TELEGRAM_BOT_TOKEN')
-            self.telegram_chat_id = "7825590267"
-            self.timezone = pytz.timezone('Asia/Kuwait')
-            self.low_margin_csv_file = "low margin products_updated.csv"
-            self.log_file = "weekly_automation.log"
-            self.shipping_adjustments = {2.00: 1.00, 3.00: 1.50, 5.00: 1.50, 0.00: 0.00}
-            self.commission_rate = 0.18
-            self.shopify_api_version = "2024-04"
-            self.shopify_orders_limit = 250
+        # Load configuration from environment variables
+        self.shopify_store = "atlaslibrary.myshopify.com"
+        self.shopify_api_key = os.getenv('SHOPIFY_API_KEY')
+        self.shopify_api_password = os.getenv('SHOPIFY_API_PASSWORD')
+        self.telegram_bot_token = os.getenv('TELEGRAM_BOT_TOKEN')
+        self.telegram_chat_id = os.getenv('TELEGRAM_CHAT_ID', '7825590267')
+        self.timezone = pytz.timezone('Asia/Kuwait')
+        self.low_margin_csv_file = "low margin products_updated.csv"
+        self.log_file = "weekly_automation.log"
+        self.shipping_adjustments = {2.00: 1.00, 3.00: 1.50, 5.00: 1.50, 0.00: 0.00}
+        self.commission_rate = 0.18
+        self.shopify_api_version = "2024-04"
+        self.shopify_orders_limit = 250
+        
+        # Validate required environment variables
+        if not self.shopify_api_key:
+            raise ValueError("SHOPIFY_API_KEY environment variable is required")
+        if not self.shopify_api_password:
+            raise ValueError("SHOPIFY_API_PASSWORD environment variable is required")
+        if not self.telegram_bot_token:
+            raise ValueError("TELEGRAM_BOT_TOKEN environment variable is required")
         
         # API endpoints
         self.shopify_orders_url = f"https://{self.shopify_store}/admin/api/{self.shopify_api_version}/orders.json"

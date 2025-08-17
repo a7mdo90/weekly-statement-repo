@@ -4,7 +4,7 @@ services:
   weekly-automation:
     build: .
     container_name: weekly-financial-automation
-    restart: unless-stopped
+    restart: "no"
     volumes:
       - ./logs:/app/logs
       - ./reports:/app/reports
@@ -20,12 +20,10 @@ services:
   cron:
     image: alpine:latest
     container_name: automation-cron
-    restart: unless-stopped
+    restart: "no"
     volumes:
       - ./crontab:/etc/crontabs/root
     command: crond -f -d 8
-    depends_on:
-      - weekly-automation
     networks:
       - automation-network
 
